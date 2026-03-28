@@ -1,0 +1,47 @@
+version: "3.9"
+
+services:
+  api-node:
+    build: ./api-node
+    environment:
+      - PORT=8080
+      - COORDINATOR_URL=http://coordinator-go:8081
+    ports:
+      - "8080:8080"
+    depends_on:
+      - coordinator-go
+
+  coordinator-go:
+    build: ./coordinator-go
+    environment:
+      - PORT=8081
+    ports:
+      - "8081:8081"
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: minex
+      POSTGRES_USER: minex
+      POSTGRES_PASSWORD: minex
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+
+  ipfs:
+    image: ipfs/kubo:latest
+    ports:
+      - "4001:4001"
+      - "5001:5001"
+      - "8082:8080"
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+volumes:
+  pg-data:
